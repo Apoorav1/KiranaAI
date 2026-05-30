@@ -1,0 +1,47 @@
+# --- Secrets / env ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# --- Vendored / reference repos (have their own .git) ---
+A2A/
+ai-hedge-fund/
+awesome-supply-chain/
+LEADSupplyChainProject/
+ontology/
+KiranaAI/
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# --- Node / Next.js ---
+node_modules/
+.next/
+out/
+dist/
+build/
+*.tsbuildinfo
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# --- Editors / OS ---
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# --- Docker / data ---
+*.log
+postgres_data/
+qdrant_data/
+neo4j_data/
