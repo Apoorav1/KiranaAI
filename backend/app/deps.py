@@ -9,6 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.agents import AgentRegistry
 from app.communication import MessageBus
 from app.config import Settings, get_settings
+from app.digital_twin import DigitalTwinFactory
 from app.evaluation import EvaluationService
 from app.memory import KnowledgeGraph, LongTermMemory, SharedMemory
 from app.models.database import get_db_session
@@ -25,6 +26,7 @@ class AppServices:
     knowledge_graph: KnowledgeGraph
     evaluator: EvaluationService
     notifications: NotificationHub
+    digital_twin: DigitalTwinFactory | None = None
 
 
 def get_services(request: Request) -> AppServices:
