@@ -8,9 +8,11 @@ import {
   Boxes,
   Building2,
   CircleDot,
+  Cpu,
   GitBranch,
   LayoutDashboard,
   MessageSquareText,
+  Router,
   Scale,
   ShieldCheck,
   Users
@@ -29,7 +31,9 @@ const items = [
   { href: "/procurement", label: "Procurement", icon: Building2 },
   { href: "/customers", label: "Customers", icon: Users },
   { href: "/decisions", label: "Decisions", icon: Scale },
-  { href: "/evaluations", label: "Evaluations", icon: Brain }
+  { href: "/evaluations", label: "Evaluations", icon: Brain },
+  { href: "/digital-twin", label: "Digital Twin", icon: Cpu },
+  { href: "/model-router", label: "Model Router", icon: Router }
 ];
 
 export function Sidebar() {

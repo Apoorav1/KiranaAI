@@ -1,0 +1,66 @@
+schema_version: 1
+domain: grocery
+description: >
+  Neighborhood grocery / kirana store digital twin.
+  Models products, inventory, customers, vendors, and store operations.
+
+entities:
+  - store
+  - product
+  - customer
+  - inventory
+  - vendor
+  - order
+  - promotion
+  - forecast
+  - agent
+  - decision
+
+relationships:
+  - customer_purchased_product
+  - vendor_supplies_product
+  - product_located_in_shelf
+  - product_substitutes_product
+  - promotion_influences_product
+  - agent_recommended_decision
+
+events:
+  - sale_occurred
+  - inventory_adjusted
+  - stockout_detected
+  - forecast_updated
+  - promotion_started
+  - purchase_order_created
+  - shipment_received
+  - agent_decision_made
+  - human_approval_received
+
+agents:
+  - store_manager
+  - forecast
+  - inventory
+  - procurement
+  - financial
+  - marketing
+  - customer
+  - ceo
+
+simulations:
+  - demand_spike
+  - vendor_delay
+  - promotion_lift
+  - stockout_risk
+  - price_change
+  - shelf_placement
+  - waste_spoilage
+  - cash_flow_impact
+
+metrics:
+  - revenue
+  - gross_margin
+  - inventory_turns
+  - stockout_rate
+  - forecast_mape
+  - basket_size
+  - customer_retention
+  - nps
