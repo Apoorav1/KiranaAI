@@ -1,6 +1,6 @@
 "use client";
 
-import { Boxes, GitBranch, Layers, Zap } from "lucide-react";
+import { Boxes, Database, GitBranch, Layers, Zap } from "lucide-react";
 
 import { Badge } from "@/components/common/Badge";
 import { Card } from "@/components/common/Card";
@@ -118,6 +118,64 @@ export default function DigitalTwinPage() {
           </div>
         </Card>
       )}
+
+      {/* Data Sources */}
+      <Card>
+        <div className="mb-4 flex items-center justify-between">
+          <h2 className="text-lg font-semibold text-slate-100">Data Sources</h2>
+          <Badge variant="success">Connected</Badge>
+        </div>
+        <div className="grid gap-3 md:grid-cols-2">
+          <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-4">
+            <div className="flex items-center gap-2">
+              <Database className="h-4 w-4 text-emerald-400" />
+              <p className="font-medium text-slate-200">GroceryDataset.csv</p>
+            </div>
+            <p className="mt-1 text-xs text-slate-400">Product catalog — ~5,000 products with category, price, discount, rating, descriptions</p>
+            <div className="mt-2 flex gap-2">
+              <Badge variant="outline">1.5 MB</Badge>
+              <Badge variant="outline">8 columns</Badge>
+              <Badge variant="info">Products</Badge>
+            </div>
+          </div>
+          <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-4">
+            <div className="flex items-center gap-2">
+              <Database className="h-4 w-4 text-emerald-400" />
+              <p className="font-medium text-slate-200">RetailTransactions_data_Kaggle.csv</p>
+            </div>
+            <p className="mt-1 text-xs text-slate-400">Retail transactions — ~10M rows with customer, product, cost, payment, promotions, seasonality</p>
+            <div className="mt-2 flex gap-2">
+              <Badge variant="outline">157 MB</Badge>
+              <Badge variant="outline">13 columns</Badge>
+              <Badge variant="info">Transactions</Badge>
+            </div>
+          </div>
+          <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-4">
+            <div className="flex items-center gap-2">
+              <Database className="h-4 w-4 text-sky-400" />
+              <p className="font-medium text-slate-200">FoodData_Central (USDA)</p>
+            </div>
+            <p className="mt-1 text-xs text-slate-400">Food nutrition data — branded foods, nutrients, categories, portions, retention factors</p>
+            <div className="mt-2 flex gap-2">
+              <Badge variant="outline">~3 GB</Badge>
+              <Badge variant="outline">35 tables</Badge>
+              <Badge variant="warning">Nutrition</Badge>
+            </div>
+          </div>
+          <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-4">
+            <div className="flex items-center gap-2">
+              <Database className="h-4 w-4 text-sky-400" />
+              <p className="font-medium text-slate-200">GroceryStoreDataset</p>
+            </div>
+            <p className="mt-1 text-xs text-slate-400">Product image classification — 81 product classes (fruits, vegetables, packages) with iconic images</p>
+            <div className="mt-2 flex gap-2">
+              <Badge variant="outline">Images</Badge>
+              <Badge variant="outline">81 classes</Badge>
+              <Badge variant="warning">Vision</Badge>
+            </div>
+          </div>
+        </div>
+      </Card>
     </div>
   );
 }

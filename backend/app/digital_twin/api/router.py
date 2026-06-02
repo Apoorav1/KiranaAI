@@ -136,6 +136,28 @@ async def digital_twin_health() -> dict[str, str]:
     return {"status": "ok", "module": "digital_twin"}
 
 
+# ── Data Loader endpoints ──────────────────────────────────────────────
+
+@digital_twin_router.get("/data/datasets")
+async def list_datasets() -> list[dict[str, str]]:
+    """List available datasets in the Data/ folder."""
+    from app.digital_twin.data_loader.loader import DataLoader, _DATA_DIR
+    # Quick check without full factory wiring
+    datasets = []
+    for name, info in {
+        "GroceryDataset.csv": "Product catalog with category, price, rating, descriptions (~5K products)",
+        "RetailTransactions_data_Kaggle.csv": "Retail transactions with customer, product, cost, promotions (~10M rows)",
+    }.items():
+        path = _DATA_DIR / name
+        datasets.append({
+            "name": name,
+            "description": info,
+            "exists": str(path.exists()),
+            "size_mb": f"{path.stat().st_size / (1024*1024):.1f}" if path.exists() else "0",
+        })
+    return datasets
+
+
 # ── Model Router endpoints ─────────────────────────────────────────────
 
 @model_router_api.post("/route")
