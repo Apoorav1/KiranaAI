@@ -20,6 +20,7 @@ from app.digital_twin.memory_factory import MemoryFactory
 from app.digital_twin.model_router import ModelRouter
 from app.digital_twin.ontology import OntologyBuilder
 from app.digital_twin.relationship_service import RelationshipService
+from app.digital_twin.router import router as digital_twin_router
 from app.digital_twin.simulation import SimulationFactory
 from app.digital_twin.simulation.plugins.grocery import GROCERY_PLUGINS
 from app.digital_twin.state_engine import StateEngine
@@ -100,6 +101,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="KiranaAI Backend", version="0.1.0", lifespan=lifespan)
 app.include_router(api_router, prefix=get_settings().api_prefix)
+app.include_router(digital_twin_router, prefix=get_settings().api_prefix)
 
 
 @app.get("/")
