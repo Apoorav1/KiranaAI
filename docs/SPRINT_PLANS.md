@@ -2,6 +2,31 @@
 
 This roadmap breaks the first six weeks into three focused two-week sprints. The plan assumes a small founding engineering team shipping an end-to-end single-store product first.
 
+## Sprint 0 (Week 0): Digital Twin Foundation
+
+Status: complete as foundation-only scaffolding.
+
+### Objective
+
+Establish architecture-aligned interfaces and scaffolding for the grocery digital twin before agent and simulation behavior.
+
+### Scope
+
+- FastAPI foundation routing,
+- Pydantic domain entities,
+- ingestion framework interfaces,
+- append-only event framework,
+- in-memory state engine skeleton,
+- unit tests and API smoke tests,
+- Sprint 0 coverage gate at 80% minimum.
+
+### Exclusions
+
+- agent orchestration,
+- simulation execution,
+- omniverse integration,
+- OpenClaw runtime logic.
+
 ## Planning Assumptions
 
 - sprint length: 2 weeks,

@@ -1,92 +1,104 @@
-"""State Engine — maintains current, historical, projected, and simulation state."""
+"""State engine foundation for Grocery Digital Twin Sprint 0."""
 
 from __future__ import annotations
 
-from copy import deepcopy
 from datetime import datetime, timezone
-from typing import Any
+from typing import Callable
 
-from app.digital_twin.entity_factory.twin_entity import TwinEntity
-from app.digital_twin.event_service.service import EventService
-from app.digital_twin.models import TwinEvent
+from pydantic import BaseModel, Field
+
+from app.digital_twin.domain import Customer, Event, InventoryItem, Product, Promotion, Sale, Store, Vendor
+
+
+def _utc_now() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+Reducer = Callable[["DigitalTwinState", Event], None]
+
+
+class DigitalTwinState(BaseModel):
+    """In-memory representation of current twin state."""
+
+    store: Store | None = None
+    products: dict[str, Product] = Field(default_factory=dict)
+    inventory: dict[str, InventoryItem] = Field(default_factory=dict)
+    vendors: dict[str, Vendor] = Field(default_factory=dict)
+    customers: dict[str, Customer] = Field(default_factory=dict)
+    promotions: dict[str, Promotion] = Field(default_factory=dict)
+    sales: dict[str, Sale] = Field(default_factory=dict)
+    event_ids: list[str] = Field(default_factory=list)
+    updated_at: datetime = Field(default_factory=_utc_now)
 
 
 class StateEngine:
-    """Manages the state lifecycle for digital twin entities.
+    """Maintains current and historical state snapshots with reducer hooks."""
 
-    Supports:
-    - Current state queries
-    - Historical state (point-in-time)
-    - State snapshots and diffs
-    - What-if branches for simulation
-    - Event-driven replay
-    """
+    def __init__(self) -> None:
+        self._state = DigitalTwinState()
+        self._snapshots: list[DigitalTwinState] = []
+        self._reducers: dict[str, list[Reducer]] = {}
 
-    def __init__(self, event_service: EventService) -> None:
-        self._event_service = event_service
-        self._snapshots: dict[str, list[dict[str, Any]]] = {}
-        self._branches: dict[str, dict[str, TwinEntity]] = {}
+    def get_state(self) -> DigitalTwinState:
+        """Returns a copy of the current state."""
+        return self._state.model_copy(deep=True)
 
-    def snapshot(self, entity: TwinEntity, label: str = "") -> dict[str, Any]:
-        """Take a point-in-time snapshot of an entity's state."""
-        snap = {
-            "entity_id": entity.id,
-            "entity_type": entity.entity_type,
-            "state": deepcopy(entity.state),
-            "metadata": deepcopy(entity.metadata),
-            "timestamp": datetime.now(timezone.utc).isoformat(),
-            "label": label,
-        }
-        self._snapshots.setdefault(entity.id, []).append(snap)
+    def snapshot(self) -> DigitalTwinState:
+        """Stores and returns a snapshot of the current state."""
+        snap = self._state.model_copy(deep=True)
+        self._snapshots.append(snap)
         return snap
 
-    def get_snapshots(self, entity_id: str) -> list[dict[str, Any]]:
-        """Return all snapshots for an entity."""
-        return list(self._snapshots.get(entity_id, []))
+    def snapshots(self) -> list[DigitalTwinState]:
+        """Returns all state snapshots in chronological order."""
+        return [snapshot.model_copy(deep=True) for snapshot in self._snapshots]
 
-    def diff(self, entity: TwinEntity, snapshot_index: int = -1) -> dict[str, Any]:
-        """Compare current entity state against a historical snapshot."""
-        snapshots = self._snapshots.get(entity.id, [])
-        if not snapshots:
-            return {"error": "No snapshots available"}
+    def register_reducer(self, event_type: str, reducer: Reducer) -> None:
+        """Registers reducer functions by event type."""
+        self._reducers.setdefault(event_type, []).append(reducer)
 
-        old_state = snapshots[snapshot_index]["state"]
-        current_state = entity.state
+    def apply_event(self, event: Event) -> DigitalTwinState:
+        """Applies an event to the current state through registered reducers."""
+        reducers = self._reducers.get(event.event_type, [])
+        for reducer in reducers:
+            reducer(self._state, event)
 
-        added = {k: v for k, v in current_state.items() if k not in old_state}
-        removed = {k: v for k, v in old_state.items() if k not in current_state}
-        changed = {
-            k: {"old": old_state[k], "new": current_state[k]}
-            for k in current_state
-            if k in old_state and current_state[k] != old_state[k]
-        }
+        self._state.event_ids.append(event.event_id)
+        self._state.updated_at = _utc_now()
+        return self.get_state()
 
-        return {"added": added, "removed": removed, "changed": changed}
+    def set_store(self, store: Store) -> None:
+        """Sets the active store for this state engine instance."""
+        self._state.store = store
+        self._state.updated_at = _utc_now()
 
-    def create_branch(self, branch_name: str, entities: list[TwinEntity]) -> None:
-        """Create a what-if branch with deep copies of entities."""
-        self._branches[branch_name] = {
-            e.id: TwinEntity(**deepcopy(e.model_dump()))
-            for e in entities
-        }
+    def upsert_product(self, product: Product) -> None:
+        """Adds or updates a product in current state."""
+        self._state.products[product.product_id] = product
+        self._state.updated_at = _utc_now()
 
-    def get_branch(self, branch_name: str) -> dict[str, TwinEntity] | None:
-        """Retrieve entities from a what-if branch."""
-        return self._branches.get(branch_name)
+    def upsert_inventory_item(self, item: InventoryItem) -> None:
+        """Adds or updates inventory position for a product."""
+        self._state.inventory[item.inventory_item_id] = item
+        self._state.updated_at = _utc_now()
 
-    def list_branches(self) -> list[str]:
-        """List all what-if branch names."""
-        return list(self._branches.keys())
+    def upsert_vendor(self, vendor: Vendor) -> None:
+        """Adds or updates a vendor."""
+        self._state.vendors[vendor.vendor_id] = vendor
+        self._state.updated_at = _utc_now()
 
-    async def replay(self, entity: TwinEntity) -> TwinEntity:
-        """Replay all events for an entity to reconstruct state from scratch."""
-        events = self._event_service.replay(entity.id)
-        replayed = TwinEntity(
-            id=entity.id,
-            entity_type=entity.entity_type,
-            domain=entity.domain,
-        )
-        for event in events:
-            replayed.update_state(event.payload)
-            replayed.record_event(event.event_id)
-        return replayed
+    def upsert_customer(self, customer: Customer) -> None:
+        """Adds or updates a customer."""
+        self._state.customers[customer.customer_id] = customer
+        self._state.updated_at = _utc_now()
+
+    def upsert_promotion(self, promotion: Promotion) -> None:
+        """Adds or updates a promotion."""
+        self._state.promotions[promotion.promotion_id] = promotion
+        self._state.updated_at = _utc_now()
+
+    def record_sale(self, sale: Sale) -> None:
+        """Stores a completed sale in state."""
+        self._state.sales[sale.sale_id] = sale
+        self._state.updated_at = _utc_now()
+

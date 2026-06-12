@@ -1,5 +1,5 @@
 """State Engine — manages current, historical, projected, and simulation state."""
 
-from .engine import StateEngine
+from .engine import DigitalTwinState, StateEngine
 
-__all__ = ["StateEngine"]
+__all__ = ["DigitalTwinState", "StateEngine"]
