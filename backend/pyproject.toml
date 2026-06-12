@@ -33,6 +33,7 @@ dev = [
   "pytest>=8.1.1",
   "pytest-asyncio>=0.23.6",
   "pytest-cov>=5.0.0",
+  "aiosqlite>=0.20.0",
   "ruff>=0.4.2"
 ]
 
@@ -42,6 +43,7 @@ include = ["app*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+asyncio_mode = "auto"
 addopts = [
   "--cov=app.digital_twin.domain",
   "--cov=app.digital_twin.ingestion",
@@ -50,6 +52,14 @@ addopts = [
   "--cov=app.digital_twin.ontology",
   "--cov=app.digital_twin.domain_registry",
   "--cov=app.digital_twin.api",
+  "--cov=app.agents",
+  "--cov=app.communication.bus",
+  "--cov=app.communication.messages",
+  "--cov=app.memory",
+  "--cov=app.workflows",
+  "--cov=app.tools",
+  "--cov=app.evaluation",
+  "--cov=app.seed",
   "--cov-report=term-missing",
   "--cov-fail-under=80"
 ]

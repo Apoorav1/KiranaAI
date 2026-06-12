@@ -5,7 +5,7 @@ import logging
 from collections import defaultdict
 from typing import Awaitable, Callable
 
-from sqlalchemy import or_, select
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import async_sessionmaker
 
 from app.communication.messages import (
@@ -49,10 +49,13 @@ class MessagePersistence:
 
     async def history(self, agent_name: str | None = None, limit: int = 100) -> list[AgentMessage]:
         async with self._session_factory() as session:
-            stmt = select(MessageRecord).order_by(MessageRecord.created_at.desc()).limit(limit)
-            if agent_name:
-                stmt = stmt.where(or_(MessageRecord.sender == agent_name, MessageRecord.recipients.contains([agent_name])))
+            stmt = select(MessageRecord).order_by(MessageRecord.created_at.desc())
+            if agent_name is None:
+                stmt = stmt.limit(limit)
             rows = (await session.execute(stmt)).scalars().all()
+        if agent_name:
+            # JSON list containment is dialect-specific; filter recipients in Python.
+            rows = [row for row in rows if row.sender == agent_name or agent_name in (row.recipients or [])][:limit]
         return [message_from_payload(row.payload) for row in rows]
 
 

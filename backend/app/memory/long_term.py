@@ -4,20 +4,26 @@ import math
 from collections import Counter
 from uuid import uuid4
 
-from qdrant_client import QdrantClient
-from qdrant_client.http import models as rest
+try:
+    from qdrant_client import QdrantClient
+    from qdrant_client.http import models as rest
+except ImportError:  # pragma: no cover
+    QdrantClient = None
+    rest = None
 
 
 class LongTermMemory:
     """Qdrant-backed semantic memory with deterministic local embeddings."""
 
     def __init__(self, url: str, collection_name: str):
-        self._client = QdrantClient(url=url)
+        self._client = QdrantClient(url=url) if QdrantClient else None
         self._collection_name = collection_name
         self._in_memory: list[dict] = []
         self._ensure_collection()
 
     def _ensure_collection(self) -> None:
+        if self._client is None:
+            return
         try:
             self._client.create_collection(
                 collection_name=self._collection_name,

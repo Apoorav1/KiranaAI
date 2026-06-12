@@ -2,7 +2,10 @@ from __future__ import annotations
 
 from collections import defaultdict
 
-from neo4j import AsyncGraphDatabase
+try:
+    from neo4j import AsyncGraphDatabase
+except ImportError:  # pragma: no cover
+    AsyncGraphDatabase = None
 
 
 class KnowledgeGraph:
@@ -10,7 +13,7 @@ class KnowledgeGraph:
         self._uri = uri
         self._username = username
         self._password = password
-        self._driver = AsyncGraphDatabase.driver(uri, auth=(username, password))
+        self._driver = AsyncGraphDatabase.driver(uri, auth=(username, password)) if AsyncGraphDatabase else None
         self._fallback_nodes: dict[str, dict] = {}
         self._fallback_edges: dict[str, list[dict]] = defaultdict(list)
 
@@ -51,4 +54,5 @@ class KnowledgeGraph:
             return list(self._fallback_edges.get(entity_id, []))
 
     async def close(self) -> None:
-        await self._driver.close()
+        if self._driver is not None:
+            await self._driver.close()

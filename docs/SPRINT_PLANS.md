@@ -36,6 +36,8 @@ Establish architecture-aligned interfaces and scaffolding for the grocery digita
 
 ## Sprint 1 (Weeks 1-2): Core Agent Runtime
 
+Status: complete — runtime wired and tested; see `SPRINT_1_CORE_RUNTIME.md`.
+
 ### Objective
 
 Stand up the minimum agent runtime so KiranaAI can ingest data, coordinate core agents, and persist decisions locally.

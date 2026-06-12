@@ -20,14 +20,20 @@ class SharedMemory:
 
     async def set_state(self, namespace: str, key: str, value) -> None:
         if self._client:
-            await self._client.hset(namespace, key, json.dumps(value))
-            return
+            try:
+                await self._client.hset(namespace, key, json.dumps(value))
+                return
+            except Exception:
+                self._degrade()
         self._fallback[namespace][key] = value
 
     async def get_state(self, namespace: str, key: str, default=None):
         if self._client:
-            raw = await self._client.hget(namespace, key)
-            return default if raw is None else json.loads(raw)
+            try:
+                raw = await self._client.hget(namespace, key)
+                return default if raw is None else json.loads(raw)
+            except Exception:
+                self._degrade()
         return self._fallback.get(namespace, {}).get(key, default)
 
     async def increment(self, namespace: str, key: str, amount: float = 1.0) -> float:
@@ -42,9 +48,16 @@ class SharedMemory:
 
     async def snapshot(self, namespace: str) -> dict:
         if self._client:
-            raw = await self._client.hgetall(namespace)
-            return {key: json.loads(value) for key, value in raw.items()}
+            try:
+                raw = await self._client.hgetall(namespace)
+                return {key: json.loads(value) for key, value in raw.items()}
+            except Exception:
+                self._degrade()
         return dict(self._fallback.get(namespace, {}))
+
+    def _degrade(self) -> None:
+        logger.warning("Redis unavailable at %s; falling back to in-process shared memory", self._redis_url)
+        self._client = None
 
     async def close(self) -> None:
         if self._client:
