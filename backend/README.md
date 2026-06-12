@@ -46,6 +46,8 @@ Digital twin endpoints:
 Agent runtime endpoints:
 - `GET|POST /api/agents`
 - `GET /api/agents/{agent_id}/conversations`
+- `GET|POST /api/debates`, `GET /api/debates/{session_id}`
+- `POST /api/debates/{session_id}/advance`, `POST /api/debates/festival-plan`
 - `GET|POST /api/decisions`
 - `GET|POST /api/inventory`
 - `GET|POST /api/orders`

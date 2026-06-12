@@ -23,8 +23,22 @@ DEMO_PRODUCTS = [
 ]
 
 DEMO_SUPPLIERS = [
-    {"supplier_code": "SUP-DAIRY", "name": "City Dairy Distributors", "lead_time_days": 1, "rating": 4.6, "payment_terms": "Net 7"},
-    {"supplier_code": "SUP-FMCG", "name": "Mahalaxmi FMCG Wholesale", "lead_time_days": 3, "rating": 4.1, "payment_terms": "Net 15"},
+    {
+        "supplier_code": "SUP-DAIRY",
+        "name": "City Dairy Distributors",
+        "lead_time_days": 1,
+        "rating": 4.6,
+        "payment_terms": "Net 7",
+        "catalog": {"skus": ["MILK-500", "EGGS-12", "BREAD-400"]},
+    },
+    {
+        "supplier_code": "SUP-FMCG",
+        "name": "Mahalaxmi FMCG Wholesale",
+        "lead_time_days": 3,
+        "rating": 4.1,
+        "payment_terms": "Net 15",
+        "catalog": {"skus": ["BREAD-400", "RICE-5KG", "OIL-1L"]},
+    },
 ]
 
 DEMO_STOCK = {

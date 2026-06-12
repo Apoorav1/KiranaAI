@@ -46,10 +46,13 @@ class KnowledgeGraph:
         try:
             async with self._driver.session() as session:
                 result = await session.run(
-                    "MATCH (a {id: $entity_id})-[r]->(b) RETURN type(r) AS relation, b.id AS target_id, properties(b) AS target_props",
+                    "MATCH (a {id: $entity_id})-[r]->(b) RETURN type(r) AS relation, b.id AS target, properties(r) AS rel_props",
                     entity_id=entity_id,
                 )
-                return [record.data() async for record in result]
+                return [
+                    {"relation": record["relation"], "target": record["target"], **(record["rel_props"] or {})}
+                    async for record in result
+                ]
         except Exception:
             return list(self._fallback_edges.get(entity_id, []))
 

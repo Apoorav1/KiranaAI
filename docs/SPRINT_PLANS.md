@@ -104,6 +104,10 @@ Stand up the minimum agent runtime so KiranaAI can ingest data, coordinate core 
 
 ## Sprint 2 (Weeks 3-4): Extended Agents + Frontend
 
+Status: backend complete (debates, knowledge graph, festival demo); frontend
+builds on mock data — live API binding pending. See
+`SPRINT_2_DEBATES_AND_GRAPH.md`.
+
 ### Objective
 
 Add the remaining domain agents, introduce structured debates, and ship an operator-facing Mission Control dashboard.

@@ -38,6 +38,12 @@ class DebateManager:
         await self._emit(session, sender, body)
         return session
 
+    def get(self, session_id: str) -> DebateSession | None:
+        return self._sessions.get(session_id)
+
+    def list(self) -> list[DebateSession]:
+        return list(self._sessions.values())
+
     async def advance(self, session_id: str, sender: str, body: str) -> DebateSession:
         session = self._sessions[session_id]
         stage_order = list(DebateStage)

@@ -9,6 +9,7 @@ from app.agents.registry import create_default_registry
 from app.api import api_router
 from app.api.websocket import router as websocket_router
 from app.communication.bus import MessageBus, MessagePersistence
+from app.communication.debate import DebateManager
 from app.config import get_settings
 from app.deps import AppServices
 from app.digital_twin import DigitalTwinFactory
@@ -18,6 +19,7 @@ from app.digital_twin.ingestion import InMemoryIngestionSink, IngestionFramework
 from app.digital_twin.ontology import OntologyBuilder
 from app.digital_twin.state_engine import StateEngine, register_default_reducers
 from app.evaluation import EvaluationService
+from app.graph_sync import sync_catalog_to_graph
 from app.memory import KnowledgeGraph, LongTermMemory, SharedMemory
 from app.models.database import AsyncSessionLocal, close_db, init_db
 from app.seed import seed_demo_data
@@ -60,7 +62,9 @@ async def lifespan(app: FastAPI):
     bus = MessageBus(MessagePersistence(AsyncSessionLocal))
     bus.add_listener(notifications.publish)
     registry = create_default_registry(bus, shared_memory, long_term_memory, evaluator, AsyncSessionLocal)
+    debates = DebateManager(bus)
     await bus.start()
+    await sync_catalog_to_graph(AsyncSessionLocal, knowledge_graph)
 
     app.state.services = AppServices(
         settings=settings,
@@ -73,6 +77,7 @@ async def lifespan(app: FastAPI):
         evaluator=evaluator,
         notifications=notifications,
         session_factory=AsyncSessionLocal,
+        debates=debates,
     )
     logger.info("KiranaAI backend started with %d agents", len(registry.list()))
     try:
