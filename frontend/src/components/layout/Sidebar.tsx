@@ -26,6 +26,7 @@ import { useAgentsStore } from "@/store/agents";
 const items = [
   { href: "/command-center", label: "Command Center", icon: LayoutDashboard },
   { href: "/connectors", label: "Data Sources", icon: Plug },
+  { href: "/digital-twin", label: "Digital Twin", icon: Cpu },
   { href: "/agents", label: "Agents", icon: Bot },
   { href: "/conversations", label: "Conversations", icon: MessageSquareText },
   { href: "/knowledge", label: "Knowledge Graph", icon: GitBranch },
@@ -34,7 +35,6 @@ const items = [
   { href: "/customers", label: "Customers", icon: Users },
   { href: "/decisions", label: "Decisions", icon: Scale },
   { href: "/evaluations", label: "Evaluations", icon: Brain },
-  { href: "/digital-twin", label: "Digital Twin", icon: Cpu },
   { href: "/model-router", label: "Model Router", icon: Router }
 ];
 
