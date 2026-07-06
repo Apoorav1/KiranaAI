@@ -12,6 +12,7 @@ import {
   GitBranch,
   LayoutDashboard,
   MessageSquareText,
+  Plug,
   Router,
   Scale,
   ShieldCheck,
@@ -24,6 +25,7 @@ import { useAgentsStore } from "@/store/agents";
 
 const items = [
   { href: "/command-center", label: "Command Center", icon: LayoutDashboard },
+  { href: "/connectors", label: "Data Sources", icon: Plug },
   { href: "/agents", label: "Agents", icon: Bot },
   { href: "/conversations", label: "Conversations", icon: MessageSquareText },
   { href: "/knowledge", label: "Knowledge Graph", icon: GitBranch },
@@ -41,12 +43,20 @@ export function Sidebar() {
   const agents = useAgentsStore((state) => state.agents);
   const healthyAgents = agents.filter((agent) => agent.status === "healthy").length;
 
+  if (pathname.startsWith("/onboarding")) return null;
+
   return (
     <aside className="hidden w-72 shrink-0 border-r border-slate-800 bg-slate-950/80 p-6 lg:flex lg:flex-col">
       <div className="rounded-2xl border border-emerald-500/20 bg-radar p-5 shadow-glow">
         <p className="text-xs uppercase tracking-[0.3em] text-emerald-300">KiranaAI</p>
         <h1 className="mt-3 text-2xl font-semibold text-slate-50">Mission Control</h1>
         <p className="mt-2 text-sm leading-6 text-slate-400">AI-native operating system for neighborhood commerce.</p>
+        <Link
+          href="/onboarding"
+          className="mt-3 inline-block text-xs font-medium text-emerald-300 underline-offset-2 hover:underline"
+        >
+          Run guided setup →
+        </Link>
       </div>
       <nav className="mt-8 flex-1 space-y-2">
         {items.map((item) => {

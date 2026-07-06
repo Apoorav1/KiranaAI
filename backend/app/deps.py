@@ -15,6 +15,7 @@ if TYPE_CHECKING:
     from app.agents.registry import AgentRegistry
     from app.communication.bus import MessageBus
     from app.communication.debate import DebateManager
+    from app.connectors import ConnectorService
     from app.digital_twin import DigitalTwinFactory
     from app.evaluation import EvaluationService
     from app.memory import KnowledgeGraph, LongTermMemory, SharedMemory
@@ -34,6 +35,7 @@ class AppServices:
     notifications: NotificationHub
     session_factory: async_sessionmaker
     debates: DebateManager
+    connectors: ConnectorService
 
 
 def get_services(request: Request) -> AppServices:

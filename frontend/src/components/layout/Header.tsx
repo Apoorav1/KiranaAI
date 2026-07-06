@@ -1,11 +1,15 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { Bell, Store, Wifi } from "lucide-react";
 
 import { Badge } from "@/components/common/Badge";
 import { notifications } from "@/lib/mock-data";
 
 export function Header() {
+  const pathname = usePathname();
+  if (pathname.startsWith("/onboarding")) return null;
+
   return (
     <header className="sticky top-0 z-20 border-b border-slate-800 bg-slate-950/75 px-4 py-4 backdrop-blur xl:px-8">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">

@@ -78,33 +78,34 @@ Every agent action is measurable against these outcomes.
 ```
 KiranaAI/
 ├── docs/                              # Architecture & planning
-│   ├── architecture/
-│   │   ├── SYSTEM_ARCHITECTURE.md     # Complete system design
-│   │   ├── MULTI_AGENT_ARCHITECTURE.md# All 8 agents detailed
-│   │   ├── AGENT_COMMUNICATION_PROTOCOL.md  # A2A-inspired messaging
-│   │   ├── MEMORY_ARCHITECTURE.md     # 3-layer memory + knowledge graph
-│   │   └── EVALUATION_FRAMEWORK.md    # 5-level agent evaluation
-│   ├── INFRASTRUCTURE.md             # Docker Compose & deployment
-│   ├── SPRINT_PLANS.md               # 3-sprint implementation plan
-│   └── SCALING_ROADMAP.md            # Single store → multi-vertical
+│   ├── architecture.md                # System design
+│   ├── ARCHITECTURE_NOTE.md           # Out-of-the-box product architecture
+│   ├── CONNECTORS.md                  # Connector framework & how to add one
+│   ├── INFRASTRUCTURE.md              # Docker Compose & deployment
+│   ├── SPRINT_PLANS.md                # Sprint implementation plan
+│   └── SCALING_ROADMAP.md             # Single store → multi-vertical
 │
 ├── backend/                           # FastAPI + Python
 │   ├── app/
 │   │   ├── agents/                    # 8 specialized agents + base + registry
 │   │   ├── communication/             # Message bus, debate framework
+│   │   ├── connectors/                # Data-source connector framework (REST, CSV, sensor, DB)
 │   │   ├── memory/                    # Private, shared, long-term, KG
 │   │   ├── evaluation/                # 5-level evaluation framework
 │   │   ├── models/                    # SQLAlchemy data models
 │   │   ├── tools/                     # Agent tools (POS, weather, etc.)
 │   │   ├── api/                       # REST + WebSocket endpoints
 │   │   └── workflows/                 # LangGraph workflow orchestration
+│   ├── demo_data/                     # Sample CSVs for connector demos
 │   ├── docker-compose.yml             # All services
 │   ├── Dockerfile
 │   └── pyproject.toml
 │
 ├── frontend/                          # NextJS + TypeScript + Tailwind
 │   └── src/
-│       ├── app/                       # 10 pages (App Router)
+│       ├── app/                       # App Router pages
+│       │   ├── onboarding/            # Guided customer setup wizard
+│       │   ├── connectors/            # Data Sources hub (connect, upload, stream)
 │       │   ├── command-center/        # Store Command Center
 │       │   ├── agents/                # Agent Dashboard + Detail
 │       │   ├── conversations/         # Agent Conversations
@@ -129,30 +130,81 @@ KiranaAI/
 
 ---
 
+## 🧭 Out-of-the-Box Experience
+
+KiranaAI ships as a packaged solution a store owner can self-onboard into:
+
+1. **Guided setup** (`/onboarding`) — store profile → pick data sources →
+   connection tests → watch the first data flow in → land in the Command Center.
+   First-time visitors are routed here automatically.
+2. **Data Sources hub** (`/connectors`) — connect and manage sources: REST
+   APIs (POS/commerce), CSV/Excel uploads, IoT sensor streams (with live
+   telemetry + threshold alerts), and ERP/WMS databases. Mocked connectors ship
+   today; real ones implement the same interface (see `docs/CONNECTORS.md`).
+3. **Operate** — Command Center dashboards, agent debates, decision approvals,
+   alerts and recommendations, all driven by the digital twin.
+
+The connector framework lives at `backend/app/connectors/` and is exposed via
+`/api/connectors` (catalog, create/test/sync, CSV upload, activity feed).
+
+---
+
 ## 🚀 Quick Start
 
 ### Prerequisites
-- Docker & Docker Compose
-- Node.js 18+
-- Python 3.11+
+- Node.js 18+ (frontend)
+- Python 3.11+ (backend)
+- Docker & Docker Compose (optional, for the full stack)
 
-### Backend
+### One-command hosted demo (frontend only)
+The UI runs entirely on simulated data — perfect for showing customers,
+partners, or investors with zero infrastructure:
+
+```bash
+cd frontend && npm install && npm run dev   # http://localhost:3000
+```
+
+### Backend, lightweight (no Docker)
+Runs on SQLite with in-process fallbacks for Redis/Neo4j/Qdrant:
+
+```bash
+cd backend
+pip install -e ".[dev]"
+DATABASE_URL=sqlite+aiosqlite:///./kirana.db uvicorn app.main:app --reload
+# API docs at http://localhost:8000/docs — try POST /api/connectors/upload
+# with demo_data/pos_sales_sample.csv
+```
+
+### Full stack (Docker)
 ```bash
 cd backend
 cp .env.example .env
-docker-compose up -d          # Start PostgreSQL, Neo4j, Qdrant, Redis
-pip install -e ".[dev]"       # Install dependencies
-alembic upgrade head          # Run migrations
-uvicorn app.main:app --reload # Start API server
+docker-compose up -d          # PostgreSQL, Neo4j, Qdrant, Redis
+pip install -e ".[dev]"
+uvicorn app.main:app --reload
 ```
 
-### Frontend
+Then point the frontend at it: `cp frontend/.env.example frontend/.env.local`
+(sets `NEXT_PUBLIC_API_URL=http://localhost:8000`).
+
+### Tests
 ```bash
-cd frontend
-cp .env.example .env.local
-npm install
-npm run dev                   # Start at http://localhost:3000
+cd backend && python -m pytest   # 87 tests, coverage gate at 80%
+cd frontend && npm run typecheck && npm run build
 ```
+
+---
+
+## ☁️ Deploying the Demo
+
+| Target | How |
+|--------|-----|
+| **Vercel** (recommended for demos) | Import the repo, set root directory to `frontend/`. No env vars needed — the app runs in demo mode. |
+| **Azure Static Web Apps / App Service** | Deploy `frontend/` as a Node app (`npm run build && npm start`). |
+| **Docker (full stack)** | `backend/docker-compose.yml` brings up API + databases; deploy the frontend alongside with `NEXT_PUBLIC_API_URL` pointing at the API. |
+
+See `docs/ARCHITECTURE_NOTE.md` for the hosting model and the path from
+mocked connectors to live integrations.
 
 ---
 

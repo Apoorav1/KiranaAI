@@ -11,6 +11,7 @@ from app.api.websocket import router as websocket_router
 from app.communication.bus import MessageBus, MessagePersistence
 from app.communication.debate import DebateManager
 from app.config import get_settings
+from app.connectors import ConnectorService, seed_demo_connectors
 from app.deps import AppServices
 from app.digital_twin import DigitalTwinFactory
 from app.digital_twin.domain_registry import DomainRegistry
@@ -44,6 +45,8 @@ async def lifespan(app: FastAPI):
     register_default_reducers(state_engine)
     event_service.subscribe("*", state_engine.apply_event)
     ingestion = IngestionFramework(event_service=event_service, sink=InMemoryIngestionSink())
+    connectors = ConnectorService(event_service=event_service, store_id=settings.default_store_id)
+    await seed_demo_connectors(connectors)
 
     digital_twin = DigitalTwinFactory(
         domain_registry=domain_registry,
@@ -78,6 +81,7 @@ async def lifespan(app: FastAPI):
         notifications=notifications,
         session_factory=AsyncSessionLocal,
         debates=debates,
+        connectors=connectors,
     )
     logger.info("KiranaAI backend started with %d agents", len(registry.list()))
     try:

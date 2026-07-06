@@ -1,0 +1,13 @@
+date,sku,product_name,quantity,unit_price,total
+2026-07-01,MILK-500,Amul Milk 500ml,6,28,168
+2026-07-01,BREAD-WHT,Britannia White Bread,3,45,135
+2026-07-01,EGGS-12,Farm Eggs (dozen),2,84,168
+2026-07-02,RICE-5KG,India Gate Basmati 5kg,1,520,520
+2026-07-02,OIL-1L,Fortune Sunflower Oil 1L,2,145,290
+2026-07-02,MILK-500,Amul Milk 500ml,8,28,224
+2026-07-03,SUGAR-1KG,Madhur Sugar 1kg,4,44,176
+2026-07-03,TEA-250G,Tata Tea Gold 250g,2,140,280
+2026-07-03,ATTA-10KG,Aashirvaad Atta 10kg,1,425,425
+2026-07-04,MILK-500,Amul Milk 500ml,7,28,196
+2026-07-04,BREAD-WHT,Britannia White Bread,4,45,180
+2026-07-04,EGGS-12,Farm Eggs (dozen),3,84,252
